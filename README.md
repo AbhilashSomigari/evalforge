@@ -308,6 +308,25 @@ Available metrics: `task_success`, `tool_correctness`, `grader_score`,
 `total_judge_output_tokens`, `trials`, `failed_trials`. An unknown metric is
 rejected when the suite loads, before any agent is called.
 
+How the summary metrics are computed:
+
+- `task_success`: the fraction of trials that passed. An errored trial fails.
+- `grader_score`: the mean score of every grade (`1.0` if there are none).
+- `tool_correctness`: the mean score of grades whose grader name contains
+  `tool`.
+- `hallucination_rate`: `1 −` the mean score of grades whose grader name
+  contains `halluc` or `forbidden`.
+- `failed_trials`: the number of trials that raised an error, either in the
+  agent call or in a grader. Trials that ran but failed a grader aren't
+  counted.
+
+For `tool_correctness` and `hallucination_rate`, a grader's name is its
+`name` if one is set, otherwise its `type`, so by default `tool_sequence` and
+`tool_arguments` count toward the first, and `no_forbidden_claims` toward the
+second. If you give a grader a custom `name`, keep those words in it, or it
+drops out of the metric. If no grader matches, the metric is `0.0`, so a gate
+such as `hallucination_rate <= 0.05` passes without measuring anything.
+
 ### Choosing a baseline
 
 | Option | Baseline used |
