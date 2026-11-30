@@ -20,3 +20,23 @@ async def test_forbidden_claims():
     spec = GraderSpec(type="no_forbidden_claims", config={"phrases": ["guaranteed tomorrow"]})
     grade = await run_grader(task, output, spec)
     assert not grade.passed
+
+
+def test_unknown_grader_type_is_rejected_with_a_suggestion():
+    with pytest.raises(ValueError, match=r"Unknown grader type 'contians'; did you mean 'contains'\?"):
+        GraderSpec(type="contians")
+
+
+def test_unknown_grader_type_without_a_close_match_lists_the_known_types():
+    with pytest.raises(ValueError, match=r"Unknown grader type 'zzz'\. Expected one of: exact_match, "):
+        GraderSpec(type="zzz")
+
+
+def test_grader_types_match_what_run_grader_dispatches():
+    # GRADER_TYPES lives in models.py to avoid an import cycle; this keeps it
+    # from drifting when a grader is added or renamed.
+    from evalforge_agents.graders.deterministic import REGISTRY
+    from evalforge_agents.models import GRADER_TYPES
+
+    assert set(GRADER_TYPES) == set(REGISTRY) | {"llm_judge", "human"}
+    assert len(GRADER_TYPES) == len(set(GRADER_TYPES))

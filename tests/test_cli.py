@@ -135,6 +135,35 @@ def test_invalid_suite_is_a_clean_error_before_running_anything(tmp_path):
     assert not out.exists()
 
 
+def test_unknown_grader_type_is_a_clean_error_before_running_anything(tmp_path):
+    # Used to load fine, fail every trial in run_grader, and exit 2 as if the
+    # agent had regressed.
+    suite = tmp_path / "suite.yaml"
+    suite.write_text(
+        textwrap.dedent(
+            """
+            name: typo
+            tasks:
+              - id: t1
+                input: hi
+                graders:
+                  - type: contians
+                    config: {values: [hi]}
+            gates:
+              - metric: task_success
+                op: ">="
+                value: 1.0
+            """
+        )
+    )
+    out = tmp_path / "r.json"
+    result = runner.invoke(app, ["run", "--suite", str(suite), "--agent", AGENT_CMD, "--out", str(out)])
+    assert result.exit_code == 1
+    assert "invalid suite" in result.output
+    assert "Unknown grader type 'contians'" in result.output
+    assert not out.exists()
+
+
 def test_unparseable_yaml_is_a_clean_error(tmp_path):
     suite = tmp_path / "suite.yaml"
     suite.write_text("name: [unclosed\n")

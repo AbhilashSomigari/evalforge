@@ -4,6 +4,14 @@ Notable changes to `evalforge-agents`. Versions follow the PyPI releases.
 
 ## Unreleased
 
+### Changed
+
+- A suite with an unknown grader `type` (for example a typo such as
+  `contians`) is rejected when it loads, so `run`, `ab` and `replay` exit 1
+  with `Unknown grader type 'contians'; did you mean 'contains'?` before
+  calling the agent. Previously the suite loaded, every trial failed, and
+  `run` exited 2 as if a gate had caught a regression.
+
 ## 0.3.0 — 2026-11-05
 
 ### Changed

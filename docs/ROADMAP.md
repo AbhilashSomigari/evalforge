@@ -35,7 +35,7 @@ Test suite at v0.3.0: 105 passed, 16 skipped without a database (all run in the 
 | Item | Notes |
 |---|---|
 | Classify metrics by grader type or an explicit category, not by name substrings | Affects `tool_correctness` and `hallucination_rate` |
-| Validate grader types and config when the suite loads | Make a typo'd grader type or a missing required option a config error (exit 1) before any agent call. Also reject unknown suite keys and invalid `concurrency` / `trials_per_task` |
+| Validate grader config when the suite loads | Make a missing or misspelled grader option a config error (exit 1) before any agent call. Also reject unknown suite keys and invalid `concurrency` / `trials_per_task`. Unknown grader *types* are done (see Tested) |
 | Send the agent only what it needs | Leave out `expected_output`, grader config and metadata. Protocol change; will be versioned |
 | Don't pass EvalForge credentials to the agent subprocess | Filter the inherited environment (judge key, database URL) |
 | Statistical regression gates | Confidence intervals or significance tests on deltas; a minimum trial count |
@@ -56,6 +56,12 @@ From the README roadmap:
 - Prompt/model matrix experiments.
 - GitHub PR annotations.
 - An observability UI built on the run schema.
+
+## Tested (not yet released)
+
+| Feature | Evidence |
+|---|---|
+| Unknown grader types rejected at suite load (exit 1, with a "did you mean" suggestion) | `tests/test_graders.py` (3 tests), `tests/test_cli.py::test_unknown_grader_type_is_a_clean_error_before_running_anything`; all 4 fail on the previous code |
 
 ## In progress
 

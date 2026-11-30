@@ -65,8 +65,8 @@ All paths are under `src/evalforge_agents/`.
 1. `cli.run` (`cli.py:187`) checks that exactly one of `--agent`/`--url` is given and at most one
    of `--baseline`/`--baseline-branch`.
 2. `_load_suite` → `config.load_suite` parses the YAML into a `SuiteSpec`. Pydantic rejects an
-   unknown gate metric, a gate with neither `value` nor `max_regression`, and `llm_judge` with
-   `config.base_url`.
+   unknown grader type (with a "did you mean" hint), an unknown gate metric, a gate with neither
+   `value` nor `max_regression`, and `llm_judge` with `config.base_url`.
 3. `EvalRunner.run` (`runner.py:80`) creates one `_one(task, trial)` coroutine per trial and
    `asyncio.gather`s them. Each one:
    - takes the semaphore and calls `adapter.run(task)`;

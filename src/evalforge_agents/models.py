@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import difflib
 import hashlib
 import json
 from datetime import UTC, datetime
@@ -50,12 +51,43 @@ class AgentOutput(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
+# Every grader type run_grader can dispatch. Kept here (not derived from
+# graders.REGISTRY) because graders imports this module; a test keeps the two
+# in sync.
+GRADER_TYPES: tuple[str, ...] = (
+    "exact_match",
+    "contains",
+    "regex",
+    "similarity",
+    "json_contract",
+    "tool_sequence",
+    "tool_arguments",
+    "citation_groundedness",
+    "no_forbidden_claims",
+    "llm_judge",
+    "human",
+)
+
+
 class GraderSpec(BaseModel):
     type: str
     name: str | None = None
     weight: float = 1.0
     pass_threshold: float = 1.0
     config: dict[str, Any] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def reject_unknown_type(self) -> GraderSpec:
+        # Catch a typo'd grader type when the suite loads. Otherwise every trial
+        # calls the agent, then fails in run_grader, and the run exits 2 as if
+        # the agent had regressed.
+        if self.type not in GRADER_TYPES:
+            close = difflib.get_close_matches(self.type, GRADER_TYPES, n=1)
+            hint = f"; did you mean {close[0]!r}?" if close else "."
+            raise ValueError(
+                f"Unknown grader type {self.type!r}{hint} Expected one of: {', '.join(GRADER_TYPES)}"
+            )
+        return self
 
     @model_validator(mode="after")
     def reject_judge_base_url(self) -> GraderSpec:
