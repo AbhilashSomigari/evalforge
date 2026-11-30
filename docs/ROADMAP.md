@@ -27,8 +27,10 @@ User-facing changes per release are in the [CHANGELOG](../CHANGELOG.md).
 | `replay` keeps errored trials failed and writes a new run ID | `tests/test_cli.py` (3 tests) | 0.2.1 (2026-11-05) |
 | LLM judge endpoint taken from the environment only (**breaking**) | `tests/test_llm_judge.py` | 0.3.0 (2026-11-05) |
 | Exit code 2 reserved for failed gates; usage errors exit 1 | `tests/test_cli.py` (parametrized) | 0.3.0 |
+| Unknown grader types rejected at suite load (exit 1, with a "did you mean" suggestion) | `tests/test_graders.py` (3 tests), `tests/test_cli.py::test_unknown_grader_type_is_a_clean_error_before_running_anything`; all 4 fail on the previous code | 0.3.1 (2026-11-29) |
+| Non-default grader `weight` rejected at load (it was never used) | `tests/test_graders.py::test_a_non_default_grader_weight_is_rejected_until_weighting_exists` | 0.3.1 (2026-11-29) |
 
-Test suite at v0.3.0: 105 passed, 16 skipped without a database (all run in the CI `db` job).
+Test suite at v0.3.1: 110 passed, 16 skipped without a database (all run in the CI `db` job).
 
 ## Planned: correctness and trust (next)
 
@@ -58,13 +60,6 @@ From the README roadmap:
 - Prompt/model matrix experiments.
 - GitHub PR annotations.
 - An observability UI built on the run schema.
-
-## Tested (not yet released)
-
-| Feature | Evidence |
-|---|---|
-| Unknown grader types rejected at suite load (exit 1, with a "did you mean" suggestion) | `tests/test_graders.py` (3 tests), `tests/test_cli.py::test_unknown_grader_type_is_a_clean_error_before_running_anything`; all 4 fail on the previous code |
-| Non-default grader `weight` rejected at load (it was never used) | `tests/test_graders.py::test_a_non_default_grader_weight_is_rejected_until_weighting_exists` |
 
 ## In progress
 

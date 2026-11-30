@@ -4,6 +4,8 @@ Notable changes to `evalforge-agents`. Versions follow the PyPI releases.
 
 ## Unreleased
 
+## 0.3.1 — 2026-11-29
+
 ### Changed
 
 - A suite with an unknown grader `type` (for example a typo such as
