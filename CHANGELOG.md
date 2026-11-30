@@ -11,6 +11,9 @@ Notable changes to `evalforge-agents`. Versions follow the PyPI releases.
   with `Unknown grader type 'contians'; did you mean 'contains'?` before
   calling the agent. Previously the suite loaded, every trial failed, and
   `run` exited 2 as if a gate had caught a regression.
+- A grader `weight` other than `1.0` is rejected when the suite loads.
+  Weights were accepted but never used, so every grade already counted
+  equally; the error now says so instead of silently ignoring the setting.
 
 ## 0.3.0 — 2026-11-05
 

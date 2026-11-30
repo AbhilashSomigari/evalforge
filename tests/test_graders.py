@@ -40,3 +40,9 @@ def test_grader_types_match_what_run_grader_dispatches():
 
     assert set(GRADER_TYPES) == set(REGISTRY) | {"llm_judge", "human"}
     assert len(GRADER_TYPES) == len(set(GRADER_TYPES))
+
+
+def test_a_non_default_grader_weight_is_rejected_until_weighting_exists():
+    with pytest.raises(ValueError, match="grader weight isn't implemented yet"):
+        GraderSpec(type="contains", weight=2.0)
+    assert GraderSpec(type="contains", weight=1).weight == 1.0

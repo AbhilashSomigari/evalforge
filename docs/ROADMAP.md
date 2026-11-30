@@ -43,6 +43,8 @@ Test suite at v0.3.0: 105 passed, 16 skipped without a database (all run in the 
 | Keep gate evaluation running when Postgres is unavailable during `run` | Warn instead of aborting |
 | A `tool_sequence` option that fails on extra or forbidden tool calls | Today extra calls are ignored |
 | A negation-aware forbidden-claim option | Currently a substring match |
+| Weighted `grader_score` using `GraderSpec.weight` | Non-default weights are rejected until this exists |
+| A grader over `AgentOutput.trajectory` events | The trajectory is recorded in every run, but no grader reads it yet |
 
 ## Planned: later
 
@@ -62,6 +64,7 @@ From the README roadmap:
 | Feature | Evidence |
 |---|---|
 | Unknown grader types rejected at suite load (exit 1, with a "did you mean" suggestion) | `tests/test_graders.py` (3 tests), `tests/test_cli.py::test_unknown_grader_type_is_a_clean_error_before_running_anything`; all 4 fail on the previous code |
+| Non-default grader `weight` rejected at load (it was never used) | `tests/test_graders.py::test_a_non_default_grader_weight_is_rejected_until_weighting_exists` |
 
 ## In progress
 

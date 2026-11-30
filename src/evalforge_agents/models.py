@@ -90,6 +90,18 @@ class GraderSpec(BaseModel):
         return self
 
     @model_validator(mode="after")
+    def reject_unimplemented_weight(self) -> GraderSpec:
+        # Nothing reads weight yet, so a suite that sets it would silently get
+        # unweighted metrics. The field stays (at 1.0) because it is part of
+        # every suite's suite_version hash.
+        if self.weight != 1.0:
+            raise ValueError(
+                f"grader weight isn't implemented yet (got {self.weight}): every grade counts "
+                "equally in grader_score. Remove weight or set it to 1.0."
+            )
+        return self
+
+    @model_validator(mode="after")
     def reject_judge_base_url(self) -> GraderSpec:
         # The judge sends EVALFORGE_JUDGE_API_KEY to its endpoint, so a committed
         # suite must not be able to choose that endpoint.
