@@ -7,7 +7,7 @@ pinned in `requirements/*.lock` as of v0.3.0.
 
 | Technology | Range (locked) | Role | Why chosen |
 |---|---|---|---|
-| Python | `>=3.11` (CI, Docker: 3.12) | Language | Modern typing (`X \| None`, `Self`-style returns) and mature `asyncio` |
+| Python | `>=3.11` (CI, Docker: 3.12) | Language | Async-first (`asyncio`) and typed throughout. Why the floor is 3.11 rather than 3.10 isn't recorded; no 3.11-only feature (e.g. `tomllib`, `TaskGroup`, `ExceptionGroup`) is used |
 | pydantic | `>=2.8,<3` (2.14.0) | Data model and validation for suites and run artifacts | Validates YAML/JSON at the boundary, generates JSON, and gives one schema for files, Postgres and the API |
 | PyYAML | `>=6,<7` (6.0.3) | Suite files | Human-written, diff-friendly suites committed next to the agent code |
 | Typer (Click) | `>=0.12,<1` (0.27.3; Click 8.5.0) | CLI | Type-hint-driven options. Typer 0.27 vendors Click (see D-015) |

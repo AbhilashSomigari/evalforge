@@ -15,7 +15,7 @@ User-facing changes per release are in the [CHANGELOG](../CHANGELOG.md).
 | Feature | Evidence | Released |
 |---|---|---|
 | Suite → runner → graders → gates pipeline; command and HTTP adapters; JSON run artifacts | `tests/test_runner.py`, `test_adapters.py`, `test_cli.py`; CI demo suite | 0.1.0 (2026-10-11) |
-| 11 grader types: 9 deterministic, `llm_judge`, `human` | `tests/test_graders.py`, `test_human_grader.py`, `test_llm_judge.py` | 0.1.0 |
+| 11 grader types: 9 deterministic, `llm_judge`, `human` | Unit tests cover only `tool_sequence`, `no_forbidden_claims`, `human` and `llm_judge` (`tests/test_graders.py`, `test_human_grader.py`, `test_llm_judge.py`). The CI demo suite runs `contains`, `tool_arguments` and `citation_groundedness` end to end. **`exact_match`, `regex`, `similarity` and `json_contract` have no automated test** (see Planned) | 0.1.0 |
 | Absolute and regression gates; `--baseline` / `--baseline-branch`; `suite_version` hash | `tests/test_regression.py`, `test_suite_version.py`, `test_cli.py` | 0.1.0 |
 | Optional Postgres backend; read-only run API with auth, rate limiting (shared in Postgres) and CORS | `tests/test_db.py` (CI `db` job), `test_api.py`, `test_api_security.py` | 0.1.0 |
 | `run`, `ab`, `compare`, `replay`, `inspect` and `serve` commands | `tests/test_cli.py` | 0.1.0 |

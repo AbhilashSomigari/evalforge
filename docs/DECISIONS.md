@@ -189,3 +189,24 @@ entry says **Not recorded**.
   by name in `typer.BadParameter.__mro__`. This relies on Click's exception names and on where it
   parses.
 - **Status:** Accepted. `cli.py:_GateExitCodeGroup` (`8a5b73b`).
+
+## D-016: A replay is a new run that keeps the original's provenance (2026-11-05)
+- **Problem:** `replay` re-grades a saved run without calling the agent. It had two bugs. It
+  re-graded errored trials' empty placeholder output, so graders such as `no_forbidden_claims`
+  could pass a trial the agent never answered. It also kept the original run's `id`, so
+  persisting it overwrote the original row in Postgres.
+- **Decision:**
+  - Errored trials are copied unchanged: still failed, with no grades.
+  - Pass/fail uses the runner's own rule, `runner.trial_success(grades, error)`.
+  - A replay gets a new `id` and records `metadata.replayed_from`.
+  - It keeps the original `created_at`, `git_sha` and `git_branch`, but takes `suite_version` from
+    the suite file it was re-graded with.
+  - `replay` exits 1 if the run has trials for tasks that aren't in the suite.
+- **Reasoning:** The timestamp and git fields describe when and where the agent produced the
+  outputs. A newer `created_at` would let a replay of an old run displace newer real runs as the
+  `--baseline-branch` baseline. `suite_version` describes the graders that produced the new grades.
+- **Alternatives considered:** Skipping trials for missing tasks. Rejected because it would
+  silently change the replayed summary.
+- **Trade-offs:** A replay can't be told apart from a real run by `created_at`; you check
+  `metadata.replayed_from`. `replay` saves its result but doesn't evaluate gates.
+- **Status:** Accepted. `cli.py:replay`, `runner.py:trial_success` (`8036cf1`, `33c6a17`).
