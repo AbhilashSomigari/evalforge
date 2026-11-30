@@ -33,8 +33,9 @@ grades the outcome, and blocks a merge or deploy when quality regresses.
 
 Unit tests are necessary but not sufficient for agents. Agents are
 non-deterministic, make several model calls, use tools, retrieve context, and
-change external state. EvalForge treats the **trajectory and the outcome** as
-first-class test artifacts instead of checking only the final string.
+change external state. EvalForge grades the agent's **tool calls and its final
+answer**, not only the final string, and records the full trajectory in every
+run for review.
 
 ## Features
 
