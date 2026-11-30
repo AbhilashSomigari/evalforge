@@ -16,7 +16,7 @@ entry says **Not recorded**.
 - **Consequences:** New fields get defaults and don't bump the version unless old data can't
   satisfy them; `git_branch` and `suite_version` were added this way. Both storage backends must
   validate through the same function (`storage.parse_run`).
-- **Status:** Accepted. `models.py:EvalRun`, `storage.py:parse_run` (`2ea12a6`).
+- **Status:** Accepted. `models.py:EvalRun`, `storage.py:parse_run` (`c80f7e4`).
 
 ## D-002: Postgres is additive to the file backend, not a replacement (2026-09-22)
 - **Problem:** Listing runs meant parsing every run file per `/runs` request, which is O(n).
@@ -28,8 +28,8 @@ entry says **Not recorded**.
   `storage.find_latest_on_branch`). The lazy import must be protected by a CI job without the
   extra.
 - **Consequences:** Incompatible rows are skipped with a logged warning, and `/runs/{key}`
-  returns 409 for them (aligned in `b1a39b5`).
-- **Status:** Accepted. `db.py`, `cli.py:_persist` (`56f576c`).
+  returns 409 for them (aligned in `06d7aa4`).
+- **Status:** Accepted. `db.py`, `cli.py:_persist` (`78eab6b`).
 
 ## D-003: Retries are opt-in; HTTP retries only transient failures (2026-09-22)
 - **Problem:** Agent calls can fail transiently, but retrying re-invokes any real tool calls the
@@ -40,7 +40,7 @@ entry says **Not recorded**.
 - **Alternatives considered:** Not recorded.
 - **Trade-offs:** Flaky agents fail by default, so users opt in knowingly. The command adapter
   retries any failure, including deterministic ones.
-- **Status:** Accepted. `adapters/http.py`, `adapters/command.py` (`2ea12a6`).
+- **Status:** Accepted. `adapters/http.py`, `adapters/command.py` (`c80f7e4`).
 
 ## D-004: LLM-judge credentials and endpoint come from the environment only (2026-09-22, extended 2026-11-05)
 - **Problem:** Suite YAML is committed. A key in it would leak, and an endpoint in it could send
@@ -53,7 +53,7 @@ entry says **Not recorded**.
 - **Alternatives considered:** Not recorded.
 - **Trade-offs:** One judge endpoint per CI environment; it can't be chosen per suite. This was a
   breaking change for suites that set `base_url`.
-- **Status:** Accepted. `graders/llm_judge.py`, `models.py:GraderSpec` (`2ea12a6`, `5ae220a`).
+- **Status:** Accepted. `graders/llm_judge.py`, `models.py:GraderSpec` (`c80f7e4`, `fb6e098`).
 
 ## D-005: Rate limiting is in-memory and per-process (2026-09-22)
 - **Problem:** The API needs basic abuse protection.
@@ -62,7 +62,7 @@ entry says **Not recorded**.
 - **Alternatives considered:** A shared store such as Redis.
 - **Trade-offs:** With several replicas it limits each one, not the total.
 - **Status:** Superseded by D-010 when a database is configured; still the fallback without one
-  (`7132482`).
+  (`d2d072c`).
 
 ## D-006: `suite_version` is a content hash; a mismatch warns, it doesn't block (2026-09-22)
 - **Problem:** A baseline produced by a different suite isn't directly comparable.
@@ -74,7 +74,7 @@ entry says **Not recorded**.
 - **Alternatives considered:** Blocking on a mismatch; not recorded why it was rejected.
 - **Trade-offs:** Gates can compare against a baseline from a different suite. The warning is the
   only signal.
-- **Status:** Accepted. `models.py:compute_suite_version` (`a74713b`).
+- **Status:** Accepted. `models.py:compute_suite_version` (`3ac76b2`).
 
 ## D-007: No git-repo fallback for the branch name (2026-09-22)
 - **Problem:** `--baseline-branch` needs the current branch.
@@ -83,7 +83,7 @@ entry says **Not recorded**.
 - **Reasoning:** Consistent with how `git_sha` is resolved, from the environment only.
 - **Alternatives considered:** Running `git rev-parse --abbrev-ref HEAD`.
 - **Trade-offs:** Local users must set `GIT_BRANCH` themselves.
-- **Status:** Accepted (`a74713b`).
+- **Status:** Accepted (`3ac76b2`).
 
 ## D-008: Pin ruff's minor version and lint in CI (2026-10-08)
 - **Problem:** With no code change, a new ruff minor version reported 15 findings, because the
@@ -95,7 +95,7 @@ entry says **Not recorded**.
 - **Alternatives considered:** An explicit `select` list, which is more stable but means curating
   rules by hand.
 - **Trade-offs:** Bumping ruff is a deliberate act, and new rules arrive in batches.
-- **Status:** Accepted. `pyproject.toml`, `.github/workflows/evalforge.yml` (`0fceee1`).
+- **Status:** Accepted. `pyproject.toml`, `.github/workflows/evalforge.yml` (`e76813c`).
 
 ## D-009: Structured logs go to stderr as JSON (2026-09-22)
 - **Problem:** Per-trial failures were recorded only inside the run artifact, so nobody saw them.
@@ -107,7 +107,7 @@ entry says **Not recorded**.
   stdout.
 - **Alternatives considered:** Not recorded.
 - **Trade-offs:** The handler must survive stderr being swapped, which led to `_StderrProxy`.
-- **Status:** Accepted. `logging_utils.py` (`7132482`).
+- **Status:** Accepted. `logging_utils.py` (`d2d072c`).
 
 ## D-010: Count the rate limit in Postgres when one is configured (2026-10-08)
 - **Problem:** The in-memory limiter (D-005) bounds each replica, not the total.
@@ -121,7 +121,7 @@ entry says **Not recorded**.
   client).
 - **Trade-offs:** One extra database round trip per request. A burst across a window boundary can
   reach about twice the limit. Behind a reverse proxy, all clients share the proxy's IP.
-- **Status:** Accepted. `db.py:hit_rate_limit`, `api.py:_check_rate_limit` (`b1a39b5`).
+- **Status:** Accepted. `db.py:hit_rate_limit`, `api.py:_check_rate_limit` (`06d7aa4`).
 
 ## D-011: Docker Compose refuses to start without secrets and binds to localhost (2026-10-08)
 - **Problem:** The previous Compose file came up with the API open (no key), published on all
@@ -132,7 +132,7 @@ entry says **Not recorded**.
 - **Alternatives considered:** Not recorded.
 - **Trade-offs:** One more setup step. An existing database volume keeps its original password.
   Exposing the API beyond the host needs a TLS reverse proxy.
-- **Status:** Accepted. `docker-compose.yml`, `.env.example` (`b1a39b5`).
+- **Status:** Accepted. `docker-compose.yml`, `.env.example` (`06d7aa4`).
 
 ## D-012: Hash-pinned lockfiles, one per install profile (2026-10-08)
 - **Problem:** Every install re-resolved version ranges, so new lint rules and dependency
@@ -145,7 +145,7 @@ entry says **Not recorded**.
 - **Alternatives considered:** One combined lock. Rejected because the CI `eval` job must not get
   `psycopg`, to prove the lazy import (D-002).
 - **Trade-offs:** Dependency changes need `make lock`. CI doesn't check that the locks are fresh.
-- **Status:** Accepted. `Makefile`, `requirements/`, `Dockerfile` (`b1a39b5`).
+- **Status:** Accepted. `Makefile`, `requirements/`, `Dockerfile` (`06d7aa4`).
 
 ## D-013: A regression gate with no baseline is a failed gate, not an exception (2026-10-08)
 - **Problem:** `evaluate_gates` raised an error, which printed a full traceback in CI. A typo'd
@@ -158,7 +158,7 @@ entry says **Not recorded**.
 - **Alternatives considered:** Not recorded.
 - **Trade-offs:** None significant. The save-before-gates ordering is still tested by simulating a
   raise.
-- **Status:** Accepted. `regression.py`, `models.py:GateSpec` (`b1a39b5`).
+- **Status:** Accepted. `regression.py`, `models.py:GateSpec` (`06d7aa4`).
 
 ## D-014: Distribute as `evalforge-agents`, import as `evalforge_agents` (2026-10-11)
 - **Problem:** `evalforge` is taken on PyPI by an unrelated project. That project's wheel also
@@ -174,7 +174,7 @@ entry says **Not recorded**.
 - **Consequences:** Releases go through `release.yml`. It checks that the tag matches the version,
   re-runs the checks, and publishes with PyPI Trusted Publishing (OIDC) from a protected `pypi`
   environment.
-- **Status:** Accepted. `pyproject.toml` (`bba0106`, `375de4b`).
+- **Status:** Accepted. `pyproject.toml` (`83e8105`, `eff4971`).
 
 ## D-015: Exit code 2 means only "a gate failed"; usage errors exit 1 (2026-11-05)
 - **Problem:** Click usage errors also exited 2, so CI couldn't tell a blocked change from a
@@ -188,7 +188,7 @@ entry says **Not recorded**.
 - **Trade-offs:** Typer 0.27 vendors Click and doesn't export `UsageError`, so the class is found
   by name in `typer.BadParameter.__mro__`. This relies on Click's exception names and on where it
   parses.
-- **Status:** Accepted. `cli.py:_GateExitCodeGroup` (`8a5b73b`).
+- **Status:** Accepted. `cli.py:_GateExitCodeGroup` (`b747942`).
 
 ## D-016: A replay is a new run that keeps the original's provenance (2026-11-05)
 - **Problem:** `replay` re-grades a saved run without calling the agent. It had two bugs. It
@@ -209,4 +209,4 @@ entry says **Not recorded**.
   silently change the replayed summary.
 - **Trade-offs:** A replay can't be told apart from a real run by `created_at`; you check
   `metadata.replayed_from`. `replay` saves its result but doesn't evaluate gates.
-- **Status:** Accepted. `cli.py:replay`, `runner.py:trial_success` (`8036cf1`, `33c6a17`).
+- **Status:** Accepted. `cli.py:replay`, `runner.py:trial_success` (`3003b23`, `37573e5`).
