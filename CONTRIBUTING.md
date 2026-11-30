@@ -1,7 +1,9 @@
 # Contributing
 
 How to set up EvalForge for development, run the checks, and keep the build
-reproducible. To publish a release, see [RELEASING.md](RELEASING.md).
+reproducible. To publish a release, see [RELEASING.md](RELEASING.md). For the
+design, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md),
+[docs/DECISIONS.md](docs/DECISIONS.md), and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Setup
 

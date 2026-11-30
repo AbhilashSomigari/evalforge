@@ -10,3 +10,6 @@ runs/*.json
 !runs/.gitkeep
 .DS_Store
 CLAUDE.md
+
+# Local-only notes (project-knowledge skill)
+.personal/
